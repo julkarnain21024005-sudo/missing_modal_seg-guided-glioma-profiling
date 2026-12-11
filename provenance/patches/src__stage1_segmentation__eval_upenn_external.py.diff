@@ -1,0 +1,15 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 19
++++ b/src/stage1_segmentation/eval_upenn_external.py
+@@ -56,9 +56,7 @@
+           f"({torch.cuda.get_device_properties(0).total_memory/1e9:.1f} GB)")
+ 
+-DATA_DIR    = './UPENN_Preprocessed_v2'
+-# RESUME_CKPT = '/mnt/e/ICSETEP/Tumor_MRI/latest.pt'
+-RESUME_CKPT     = "/mnt/e/ICSETEP/Tumor_MRI/MMTSEG_no_mfd_1000epochs/final.pt"
+-# VIS_DIR     = './upenn_visualizationsCorrected'
+-VIS_DIR     = './upenn_visualizationsCorrected_no_mfd'
++DATA_DIR    = os.environ.get('UPENN_PRE', 'UPENN_Preprocessed_v2')
++RESUME_CKPT     = os.environ.get('BACKBONE_CKPT', 'latest.pt')   # release: the reported backbone (the collected cell pointed to the no-MFD ablation checkpoint)
++VIS_DIR     = os.path.join(os.environ.get('SEG_EVAL_OUT', '.'), 'upenn_visualizationsCorrected')
+ os.makedirs(VIS_DIR, exist_ok=True)
+ 

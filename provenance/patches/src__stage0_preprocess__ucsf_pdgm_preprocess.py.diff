@@ -1,0 +1,36 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 11
++++ b/src/stage0_preprocess/ucsf_pdgm_preprocess.py
+@@ -69,16 +69,14 @@
+ # CONFIG — defaults; every path can also be given on the command line
+ # ═════════════════════════════════════════════════════════════════════════════
+-SRC_DIR = r"F:\PKG - UCSF-PDGM Version 5\UCSF-PDGM-v5"
+-META_CSV = r"F:\PKG - UCSF-PDGM Version 5\UCSF-PDGM-metadata.csv"
+-OUT_DIR = "./UCSF_MMTSeg_Preprocessed"
+-
+-# Orientation reference: a raw UTSW FeTS image (same space as BraTS).
+-# A directory is accepted: the first BT*/brain_flair.nii.gz inside is used.
+-REF_NIFTI = "/mnt/e/ICSETEP/Tumor_MRI/UTSW-Glioma/UTSW-Glioma"
+-# Optional, only printed for information (EGD orientation).
+-EGD_REF_DIR = "/mnt/e/ICSETEP/Tumor_MRI/EGD_XNAT/SUBJECTS"
+-# Already-preprocessed training cohorts, for the visual + intensity QC.
+-REF_NPZ_DIRS = {"UTSW": "./UTSW_MMTSeg_Preprocessed/cases",
+-                "EGD": "./EGD_MMTSeg_Preprocessed/cases"}
++SRC_DIR = os.environ.get("UCSF_SRC", "UCSF-PDGM-v5")
++META_CSV = os.environ.get("UCSF_META", "UCSF-PDGM-metadata.csv")
++OUT_DIR = os.environ.get("UCSF_PRE", "UCSF_MMTSeg_Preprocessed")
++
++# v1.2 (release): this script reads UCSF-PDGM files only. The arrays are reoriented to the
++# fixed axis codes LPS (--target-axcodes), the axis codes of the BraTS/SRI24 space of the
++# training cohorts; v1.1 took them from a UTSW reference file (same arrays, max |diff| 0).
++REF_NIFTI = ""
++EGD_REF_DIR = ""
++REF_NPZ_DIRS = {}
+ 
+ TARGET_SIZE = (128, 128, 128)
+@@ -888,5 +886,5 @@
+                     help="UTSW FeTS brain_flair.nii.gz (or its folder) whose "
+                          "axis codes the UCSF arrays are reoriented to")
+-    ap.add_argument("--target-axcodes", default=None,
++    ap.add_argument("--target-axcodes", default="LPS",
+                     help="force axis codes, e.g. LPS (overrides --ref-nifti)")
+     ap.add_argument("--no-reorient", action="store_true",

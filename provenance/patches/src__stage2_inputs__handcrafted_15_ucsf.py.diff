@@ -1,0 +1,22 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 47
++++ b/src/stage2_inputs/handcrafted_15_ucsf.py
+@@ -37,13 +37,12 @@
+ VERSION = "handcrafted_15_ucsf 1.0"
+ ap = argparse.ArgumentParser()
+-ap.add_argument("--ucsf-dir", default="/kaggle/input/datasets/siamnain/ucfc-pgdm/ucfcpgdm_prprocessed")
+-ap.add_argument("--ids", default="/kaggle/working/ft_ablation_ucsf/ids.json",
++ap.add_argument("--ucsf-dir", default=os.environ.get("UCSF_PRE", "UCSF_MMTSeg_Preprocessed"))
++ap.add_argument("--ids", default=os.path.join(os.environ.get("UCSF_WORK", "ft_ablation_ucsf"), "ids.json"),
+                 help="patient order (written by ucsf_build_cache.py)")
+-ap.add_argument("--out", default="/kaggle/working/ft_ablation_ucsf/ucsf_stats_15.csv")
++ap.add_argument("--out", default=os.environ.get("UCSF_STATS", "ucsf_stats_15.csv"))
+ ap.add_argument("--ckpt", default=None, help="default: ab_config.BASE_CKPT (as for EGD/UTSW)")
+-ap.add_argument("--utsw-dir", default="/kaggle/input/datasets/siamjsiam/utsw-preproccessed/"
+-                                      "UTSW_MMTSeg_Preprocessed")
+-ap.add_argument("--utsw-stats", default="/kaggle/input/datasets/siamjsiam/handcrafteds/utsw_stats_15.csv")
+-ap.add_argument("--egd-stats", default="/kaggle/input/datasets/siamjsiam/handcrafteds/handcrafted_pred_15.csv",
++ap.add_argument("--utsw-dir", default="")
++ap.add_argument("--utsw-stats", default="")
++ap.add_argument("--egd-stats", default="",
+                 help="only read to compare its column set with UTSW/UCSF")
+ ap.add_argument("--n-verify", type=int, default=3)

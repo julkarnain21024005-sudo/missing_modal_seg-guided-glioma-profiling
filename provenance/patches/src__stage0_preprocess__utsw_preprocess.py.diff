@@ -1,0 +1,13 @@
+--- a/uploads/58f6c78e-attachment.txt
++++ b/src/stage0_preprocess/utsw_preprocess.py
+@@ -67,7 +67,7 @@
+ # CONFIG — edit these paths
+ # ═══════════════════════════════════════════════════════════════════════════
+-RAW_DIR = r"/mnt/e/ICSETEP/Tumor_MRI/UTSW-Glioma/UTSW-Glioma"
+-META_TSV = r"/mnt/e/ICSETEP/Tumor_MRI/UTSW-Glioma/UTSW-Glioma/UTSW_Glioma_Metadata-2-1.tsv"
+-OUT_DIR = "./UTSW_Preprocessed_v3"
++RAW_DIR = os.environ.get("UTSW_RAW", "UTSW-Glioma")
++META_TSV = os.environ.get("UTSW_META_TSV", "UTSW-Glioma/UTSW_Glioma_Metadata-2-1.tsv")
++OUT_DIR = os.environ.get("UTSW_FULL", "UTSW_Preprocessed_v3")
+ 
+ USE_ANTS = False

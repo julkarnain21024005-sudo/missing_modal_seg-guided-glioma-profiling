@@ -1,0 +1,12 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 68
++++ b/src/baselines/risen_reimpl.py
+@@ -829,7 +829,7 @@
+     global ARGS
+     ap = argparse.ArgumentParser()
+-    ap.add_argument("--features", default="/kaggle/working/risen_features",
++    ap.add_argument("--features", default=os.path.join(os.environ.get("BASELINES_OUT", "."), "risen_features"),
+                     help="output folder of risen_features.py (features_<SEQ>.csv, cohort.csv)")
+-    ap.add_argument("--out", default="/kaggle/working/risen")
++    ap.add_argument("--out", default=os.path.join(os.environ.get("BASELINES_OUT", "."), "risen"))
+     ap.add_argument("--stages", default="select,scenarios,grid")
+     ap.add_argument("--tasks", default="idh,codel,grade")

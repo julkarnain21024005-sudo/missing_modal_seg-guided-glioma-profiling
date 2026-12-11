@@ -1,0 +1,21 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 46
++++ b/src/stage2_inputs/handcrafted_15_utsw.py
+@@ -31,8 +31,7 @@
+ 
+ # ── UTSW paths (hardcoded, no config indirection) ────────────────────────
+-UTSW_DIR = str(__import__('pathlib').Path.home() /
+-            "projects/UTSW_MMTSeg_Preprocessed")
+-UTSW_SPLIT = "./ft_ablation_utsw/split.json"
+-OUT_P = "./ft_ablation_utsw_ext/results/utsw_stats_15.csv"
++UTSW_DIR = os.environ.get("UTSW_PRE", "UTSW_MMTSeg_Preprocessed")
++UTSW_SPLIT = os.path.join(os.environ.get("UTSW_WORK", "ft_ablation_utsw"), "split.json")
++OUT_P = os.environ.get("UTSW_STATS", "ft_ablation_utsw_ext/results/utsw_stats_15.csv")
+ os.makedirs(os.path.dirname(OUT_P), exist_ok=True)
+ 
+@@ -107,5 +106,5 @@
+             del x, xv
+             if (i + 1) % 25 == 0:
+-                pd.DataFrame(rows).to_csv(OUT_P, index=False)
++                pd.DataFrame(rows).to_csv(OUT_P + ".partial.csv", index=False)   # release: never mistaken for the full file
+                 print(f"    [{i+1}/{len(ids)}]", flush=True)
+             free()

@@ -1,0 +1,21 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 66
++++ b/src/baselines/gmmas_reimpl.py
+@@ -139,8 +139,7 @@
+ # data (Kaggle defaults = the paths used by run_pooled_locked_full.py)
+ ap.add_argument("--egd-dir", default=None, help="EGD 128^3 build; default ab_config.DATA_DIR")
+-ap.add_argument("--utsw-dir", default="/kaggle/input/datasets/siamjsiam/utsw-preproccessed/"
+-                                      "UTSW_MMTSeg_Preprocessed")
+-ap.add_argument("--utsw-split", default="/kaggle/input/datasets/siamjsiam/utsw-split/split.json")
+-ap.add_argument("--lock-json", default="/kaggle/input/datasets/siamjsiam/polled-ids/lock_ids.json")
++ap.add_argument("--utsw-dir", default=os.environ.get("UTSW_PRE", "UTSW_MMTSeg_Preprocessed"))
++ap.add_argument("--utsw-split", default=os.path.join(os.environ.get("UTSW_WORK", "ft_ablation_utsw"), "split.json"))
++ap.add_argument("--lock-json", default=os.environ.get("LOCK_JSON", "pooled_results/lock_ids.json"))
+ ap.add_argument("--external-dir", default=None,
+                 help="independent test cohort, same npz format + labels.csv (e.g. UCSF-PDGM)")
+@@ -149,5 +148,5 @@
+ ap.add_argument("--extra-unlabeled", type=int, default=0,
+                 help="add up to N npz cases outside the cohort and the lock to the SSL pool")
+-ap.add_argument("--out", default="/kaggle/working/gmmas_out")
++ap.add_argument("--out", default=os.path.join(os.environ.get("BASELINES_OUT", "."), "gmmas_out"))
+ ap.add_argument("--resume-from", default=None,
+                 help="folder of a previous run (e.g. an attached Kaggle output)")

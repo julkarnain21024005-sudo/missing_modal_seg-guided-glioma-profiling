@@ -1,0 +1,89 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 38
++++ b/src/stage3_heads/head_arms_study.py
+@@ -290,5 +290,5 @@
+ ap.add_argument("--ref-curves", default=None,
+                 help="deep_curves.csv of a --deep-cv run: base must reproduce the fold curves")
+-ap.add_argument("--out", default="/kaggle/working/head_arms")
++ap.add_argument("--out", default=os.environ.get("HEADS_OUT", "head_arms"))
+ ap.add_argument("--resume-from", default=None)
+ ap.add_argument("--time-limit-h", type=float, default=11.5)
+@@ -311,5 +311,5 @@
+                 help="snapshots stage: epochs of the arm's schedule to save and evaluate; 'es' = "
+                      "the early-stopping epoch of the final head (as the lock stage)")
+-ap.add_argument("--snap-out", default="/kaggle/working/epoch_eval",
++ap.add_argument("--snap-out", default="epoch_eval",
+                 help="snapshots stage: one sub-folder e<epoch>/ per snapshot")
+ ap.add_argument("--head-ckpt", default=None,
+@@ -326,10 +326,9 @@
+                 help="pooled_locked_all_subsets.csv of the reported run: side-by-side lock AUCs")
+ # inputs (defaults = run_pooled_locked_full.py)
+-ap.add_argument("--utsw-dir", default="/kaggle/input/datasets/siamjsiam/utsw-preproccessed/"
+-                                      "UTSW_MMTSeg_Preprocessed")
+-ap.add_argument("--utsw-split", default="/kaggle/input/datasets/siamjsiam/utsw-split/split.json")
+-ap.add_argument("--cache-egd", default="/kaggle/input/datasets/siamjsiam/egd-chache/f000_r0")
+-ap.add_argument("--cache-utsw", default="/kaggle/input/datasets/siamjsiam/cahces-utsw/f000_r0")
+-ap.add_argument("--lock-json", default="/kaggle/input/datasets/siamjsiam/polled-ids/lock_ids.json")
++ap.add_argument("--utsw-dir", default=os.environ.get("UTSW_PRE", "UTSW_MMTSeg_Preprocessed"))
++ap.add_argument("--utsw-split", default=os.path.join(os.environ.get("UTSW_WORK", "ft_ablation_utsw"), "split.json"))
++ap.add_argument("--cache-egd", default=os.path.join(os.environ.get("EGD_WORK", "ft_ablation"), "caches", "f000_r0"))
++ap.add_argument("--cache-utsw", default=os.path.join(os.environ.get("UTSW_WORK", "ft_ablation_utsw"), "caches", "f000_r0"))
++ap.add_argument("--lock-json", default=os.environ.get("LOCK_JSON", "pooled_results/lock_ids.json"))
+ # v1.5.1 --stage external: frozen final heads of a lock folder on an external cohort (UCSF-PDGM)
+ ap.add_argument("--ext-from", default=None,
+@@ -338,7 +337,7 @@
+ ap.add_argument("--ext-out", default=None, help="external stage: output folder (default "
+                 "<ext-from>/external_ucsf)")
+-ap.add_argument("--ucsf-dir", default="./UCSF_MMTSeg_Preprocessed", help="holds labels.csv")
+-ap.add_argument("--ucsf-cache", default="./ft_ablation_ucsf/caches/f000_r0")
+-ap.add_argument("--ucsf-ids", default="./ft_ablation_ucsf/ids.json")
++ap.add_argument("--ucsf-dir", default=os.environ.get("UCSF_PRE", "UCSF_MMTSeg_Preprocessed"), help="holds labels.csv")
++ap.add_argument("--ucsf-cache", default=os.path.join(os.environ.get("UCSF_WORK", "ft_ablation_ucsf"), "caches", "f000_r0"))
++ap.add_argument("--ucsf-ids", default=os.path.join(os.environ.get("UCSF_WORK", "ft_ablation_ucsf"), "ids.json"))
+ ap.add_argument("--codel-col", default=None, help="UCSF column of the codel task (default: the "
+                 "same column name as the training cohort)")
+@@ -2526,7 +2525,7 @@
+ }
+ BETAS = (0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 200.0)
+-HC_EGD = ["/kaggle/input/datasets/siamjsiam/handcrafteds/handcrafted_pred_15.csv",
++HC_EGD = [os.environ.get("EGD_STATS", "egd_stats_15.csv"),
+           "./ft_ablation/phase2/baseline_features/handcrafted_pred_15.csv"]
+-HC_UTSW = ["/kaggle/input/datasets/siamjsiam/handcrafteds/utsw_stats_15.csv"]
++HC_UTSW = [os.environ.get("UTSW_STATS", "utsw_stats_15.csv")]
+ 
+ 
+@@ -3274,4 +3273,31 @@
+     stk = {a: _lock_probs(os.path.join(ldir(a), "deep_lock_probs_ens.csv")) for a in have}
+     dp = {a: _lock_probs(os.path.join(ldir(a), "plain_es", "deep_lock_probs_ens.csv")) for a in have}
++    # v1.6.2 refit: every arm's stacker is refitted here with the statistics given now, from that arm's own
++    # dev out-of-fold predictions (first CV seed) and its per-seed final-head lock probabilities. The stacked
++    # file stored in a lock folder used the statistics current when the arm was locked.
++    X_r, _ = load_hc()
++    if X_r is None:
++        sys.exit("STOP: no statistics (--hc-egd/--hc-utsw): the stacked rows cannot be refitted")
++    rr_r, VP_r, _, done_r = collect(have, train_missing=False)
++    yd_r = {t: y[t][dev] for t in TASKS}
++    for a in have:
++        sf = sorted(glob.glob(os.path.join(ldir(a), "plain_es", "deep_lock_probs_s*.csv")))
++        if a not in done_r or not sf:
++            sys.exit(f"STOP: {a}: CV runs or per-seed lock probabilities missing; its stacker cannot be refitted")
++        s_a = sorted({s for (a_, s) in VP_r if a_ == a})[0]
++        P_a = oof_variant(VP_r, rr_r, a, s_a, "es")
++        res = []
++        for f_ in sf:
++            P_l = _lock_probs(f_)
++            o = {}
++            for t in TASKS:
++                m = yd_r[t] >= 0
++                o[t] = Stacker().fit(P_a[t][m], X_r[dev][m], yd_r[t][m]).predict(P_l[t], X_r[lock])
++            res.append(o)
++        new = {t: np.mean([o[t] for o in res], 0) for t in TASKS}
++        d = max(float(np.nanmax(np.abs(new[t] - stk[a][t]))) for t in TASKS)
++        log(f"refit {a}: CV seed {s_a}, {len(sf)} lock seeds; stored vs refitted stacked lock max |diff| {d:.2e}"
++            + ("" if d < 1e-6 else "  [stored file used other statistics: the refitted predictions are used]"))
++        stk[a] = new
+     rows, others = [], [a for a in have if a != full]
+     rows.append(("main", ("S", full), "Full model (deep head + statistics stacker)", [stk[full]], ("S", full)))
+@@ -4326,3 +4352,3 @@
+     log(f"[warn] reference arm {args.ref_arm} incomplete: deltas and the selection are skipped")
+ report(cv, VP, META, done)
+-log("finished")+log("finished")

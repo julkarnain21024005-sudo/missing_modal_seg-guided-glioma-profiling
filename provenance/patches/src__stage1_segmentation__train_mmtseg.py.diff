@@ -1,0 +1,32 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 13 (first 2 lines = pip magic, dropped)
++++ b/src/stage1_segmentation/train_mmtseg.py
+@@ -92,6 +92,6 @@
+ 
+ # ── 3. Configuration ───────────────────────────────────────────────────────────
+-DATA_DIR  = '/kaggle/input/datasets/siamjsiam/mmtsegbrats2018/mmtseg_preprocessed_v2'
+-SAVE_DIR  = '/kaggle/working/mmtseg_results'
++DATA_DIR  = os.environ.get('BRATS_PRE', 'mmtseg_preprocessed_v2')
++SAVE_DIR  = os.environ.get('STAGE1_OUT', 'mmtseg_results')
+ os.makedirs(SAVE_DIR, exist_ok=True)
+ 
+@@ -124,5 +124,5 @@
+ # after the first SAVE_EVERY checkpoint is written locally, RESUME_CKPT is
+ # ignored automatically.  Set to None to start fresh with no prior checkpoint.
+-RESUME_CKPT = '/kaggle/input/datasets/siamnain/epoch800/latest.pt'
++RESUME_CKPT = os.environ.get('RESUME_CKPT') or None   # release: optional; a local SAVE_DIR/latest.pt is resumed first
+ 
+ ALL_COMBOS: list[tuple[int,...]] = []
+@@ -974,5 +974,5 @@
+ 
+     if _ckpt_to_load:
+-        ck = torch.load(_ckpt_to_load, map_location=device)
++        ck = torch.load(_ckpt_to_load, map_location=device, weights_only=False)  # release: weights_only=False for torch>=2.6 (own checkpoint)
+         model.load_state_dict(ck['model'])
+         optimizer.load_state_dict(ck['optim'])
+@@ -1030,5 +1030,5 @@
+     print(f"\n{'═'*65}")
+     print(f"  FINAL EVALUATION  ({len(test_ids)} patients)")
+-    ck = torch.load(ckpt_best, map_location=device)
++    ck = torch.load(ckpt_best, map_location=device, weights_only=False)  # release: weights_only=False for torch>=2.6 (own checkpoint)
+     model.load_state_dict(ck['model'])
+     print(f"  Best epoch {ck['epoch']}  (train WT={ck['best_wt']*100:.2f}%)")

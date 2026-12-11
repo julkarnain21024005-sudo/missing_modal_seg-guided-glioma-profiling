@@ -1,0 +1,50 @@
+--- a/variant_d_stat_tests.py 1.7 (tests 1-6 as in the 1.6 run behind Table 12; test 7 added)
++++ b/src/stage4_analysis/stat_tests.py
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env python3
+ """
+-variant_d_stat_tests.py 1.7 - patient-level statistical tests of Variant D (the reported model: frozen
+-backbone, deep heads, logistic stacker with the 31 statistics) against competing methods, separately for
++stat_tests.py 1.7 - patient-level statistical tests of the proposed model (frozen backbone, deep
++heads, logistic stacker with the 31 statistics) against competing methods, separately for
+ IDH, grade and 1p/19q, on the same held-out patients (or on UCSF-PDGM with --cohort external).
+ 
+@@ -12,5 +12,5 @@
+   5. Cohen's kappa                   : (a) predicted class vs ground truth, per subset;
+                                        (b) ALL4 predicted class vs each incomplete subset's predicted class
+-  7. AUC difference (Table VI)       : proposed minus other, per subset and for Mean-15, paired class-stratified
++  7. AUC difference (Table 7)        : proposed minus other, per subset and for Mean-15, paired class-stratified
+                                        patient bootstrap (--n-boot draws): 95% CI and two-sided p; Holm over the
+                                        compared methods (Mean-15) or over the 15 subsets
+@@ -25,10 +25,10 @@
+ used for its checkpoint and threshold selection); otherwise the threshold in its file, else --baseline-thr (0.5).
+ 
+-    # Kaggle, after run_variant_d.py (or from the unzipped paper_data_d.zip)
+-    python variant_d_stat_tests.py \\
+-        --pred /kaggle/working/refit_d/paper_data/figdata/x_impute+dcls_e150__es+hc/lock_predictions.csv \\
++    # after run/07_analysis.sh, or from an unzipped paper_data folder
++    python stat_tests.py \\
++        --pred paper_data/figdata/x_impute+dcls_e150__es+hc/lock_predictions.csv \\
+         --baseline "GMMAS=<gmmas held-out probs.csv>" --baseline "PS-Net=<vdv_probs_<arm>_lock.csv>" \\
+         --baseline "RISEN=<...>" --baseline "SSL-MISS-Net=<...>" --baseline "Wu et al.=<...>" \\
+-        --out /kaggle/working/refit_d/stat_tests
++        --out stat_tests
+     # UCSF-PDGM: --cohort external --pred .../external_predictions.csv (baselines: their UCSF files)
+ 
+@@ -57,7 +57,7 @@
+ from scipy import stats
+ 
+-VERSION = "variant_d_stat_tests 1.7"
++VERSION = "stat_tests 1.7"
+ ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-ap.add_argument("--pred", required=True, help="Variant D lock_predictions.csv or external_predictions.csv (figdata)")
++ap.add_argument("--pred", required=True, help="lock_predictions.csv or external_predictions.csv of the figure data (figdata)")
+ ap.add_argument("--cohort", choices=["lock", "external"], default="lock")
+ ap.add_argument("--baseline", action="append", default=[], help='"NAME=path.csv" (repeat per method)')
+@@ -437,5 +437,5 @@
+         continue
+     say(f"\n{'=' * 100}\n{TN[t]}: {len(pids)} patients, {int(y.sum())} {POS[t]}\n{'=' * 100}")
+-    say("Check: Mean-15 AUC of every file (compare with Table VI; subsets without input count 0.500)")
++    say("Check: Mean-15 AUC of every file (compare with Table 7; subsets without input count 0.500)")
+     for nm, M in mats.items():
+         ix = np.where(M["ok"])[0]

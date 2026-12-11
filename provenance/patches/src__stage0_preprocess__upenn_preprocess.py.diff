@@ -1,0 +1,15 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 9
++++ b/src/stage0_preprocess/upenn_preprocess.py
+@@ -8,8 +8,8 @@
+ 
+ # ── Configuration ─────────────────────────────────────────────────────────────
+-IMAGES_DIR = r"/mnt/e/ICSETEP/Tumor_MRI/images_structural/images_structural"
+-SEG_DIR    = r"/mnt/e/ICSETEP/Tumor_MRI/images_segm/images_segm"
+-CSV_PATH   = r"/mnt/e/ICSETEP/Tumor_MRI/UPENN-GBM_clinical_info_v2.1.csv"
+-OUT_DIR    = "./UPENN_Preprocessed_v2"
++IMAGES_DIR = os.environ.get("UPENN_IMAGES", "images_structural")
++SEG_DIR    = os.environ.get("UPENN_SEGM", "images_segm")
++CSV_PATH   = os.environ.get("UPENN_CLINICAL", "UPENN-GBM_clinical_info_v2.1.csv")
++OUT_DIR    = os.environ.get("UPENN_PRE", "UPENN_Preprocessed_v2")
+ 
+ os.makedirs(os.path.join(OUT_DIR, 'cases'), exist_ok=True)

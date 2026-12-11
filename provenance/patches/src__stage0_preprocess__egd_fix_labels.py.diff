@@ -1,0 +1,9 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 4
++++ b/src/stage0_preprocess/egd_fix_labels.py
+@@ -21,5 +21,5 @@
+ import pandas as pd
+ 
+-DATA_DIR = "./EGD_MMTSeg_Preprocessed"
++DATA_DIR = os.environ.get("EGD_PRE", "EGD_MMTSeg_Preprocessed")
+ path = os.path.join(DATA_DIR, "labels.csv")
+ df = pd.read_csv(path)

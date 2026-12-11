@@ -1,0 +1,21 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 74
++++ b/src/baselines/vdv_reimpl.py
+@@ -131,8 +131,7 @@
+ # ── data (Kaggle defaults = the paths of run_pooled_locked_full.py / GMMAS / Wu) ──
+ ap.add_argument("--egd-dir", default=None, help="EGD 128³ build; default ab_config.DATA_DIR")
+-ap.add_argument("--utsw-dir", default="/kaggle/input/datasets/siamjsiam/utsw-preproccessed/"
+-                                      "UTSW_MMTSeg_Preprocessed")
+-ap.add_argument("--utsw-split", default="/kaggle/input/datasets/siamjsiam/utsw-split/split.json")
+-ap.add_argument("--lock-json", default="/kaggle/input/datasets/siamjsiam/polled-ids/lock_ids.json")
++ap.add_argument("--utsw-dir", default=os.environ.get("UTSW_PRE", "UTSW_MMTSeg_Preprocessed"))
++ap.add_argument("--utsw-split", default=os.path.join(os.environ.get("UTSW_WORK", "ft_ablation_utsw"), "split.json"))
++ap.add_argument("--lock-json", default=os.environ.get("LOCK_JSON", "pooled_results/lock_ids.json"))
+ ap.add_argument("--expect-lock-n", type=int, default=140)
+ ap.add_argument("--val-ids", default=None,
+@@ -145,5 +144,5 @@
+                      "ram if it needs < 50 %% of the available memory and not under WSL")
+ # ── run control ──────────────────────────────────────────────────────────────
+-ap.add_argument("--out", default="/kaggle/working/vdv_out")
++ap.add_argument("--out", default=os.path.join(os.environ.get("BASELINES_OUT", "."), "vdv_out"))
+ ap.add_argument("--resume-from", default=None)
+ ap.add_argument("--stages", default="train,eval", help="train, eval, compare, external")

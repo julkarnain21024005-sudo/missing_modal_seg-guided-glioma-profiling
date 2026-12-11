@@ -1,0 +1,26 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 52
++++ b/src/stage2_inputs/run_utsw.py
+@@ -15,6 +15,6 @@
+ # ── re-point the pipeline BEFORE importing any stage module ────────────────
+ from pathlib import Path
+-C.DATA_DIR = Path.home() / "projects/UTSW_MMTSeg_Preprocessed"
+-C.WORK_DIR  = "./ft_ablation_utsw"
++C.DATA_DIR = os.environ.get("UTSW_PRE", "UTSW_MMTSeg_Preprocessed")
++C.WORK_DIR  = os.environ.get("UTSW_WORK", "ft_ablation_utsw")
+ C.SPLIT_PATH = os.path.join(C.WORK_DIR, "split.json")
+ C.CKPT_DIR  = os.path.join(C.WORK_DIR, "checkpoints")
+@@ -32,7 +32,13 @@
+ 
+ FRACTIONS = [0.0, 0.10, 0.30, 0.50, 1.00]
++# release: the paper uses the frozen backbone only (fraction 0 -> caches/f000_r0).
++# RUN_UTSW_FULL=1 also runs the original adaptation sweep (not reported in the paper).
++FULL_SWEEP = os.environ.get("RUN_UTSW_FULL", "0") == "1"
++if not FULL_SWEEP:
++    FRACTIONS = [0.0]
+ 
+ split = build_split(force=True)      # fresh UTSW split JSON
+ stage_run(split, FRACTIONS)
+-stage_segeval(split)
+-stage_report(split)+if FULL_SWEEP:
++    stage_segeval(split)
++    stage_report(split)

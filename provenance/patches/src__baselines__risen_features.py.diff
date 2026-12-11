@@ -1,0 +1,18 @@
+--- a/uploads/28905953-risen_features.py
++++ b/src/baselines/risen_features.py
+@@ -66,11 +66,10 @@
+ ap = argparse.ArgumentParser()
+ ap.add_argument("--egd-dir", default=None, help="EGD 128^3 build; default ab_config.DATA_DIR")
+-ap.add_argument("--utsw-dir", default="/kaggle/input/datasets/siamjsiam/utsw-preproccessed/"
+-                                      "UTSW_MMTSeg_Preprocessed")
+-ap.add_argument("--utsw-split", default="/kaggle/input/datasets/siamjsiam/utsw-split/split.json")
+-ap.add_argument("--lock-json", default="/kaggle/input/datasets/siamjsiam/polled-ids/lock_ids.json")
++ap.add_argument("--utsw-dir", default=os.environ.get("UTSW_PRE", "UTSW_MMTSeg_Preprocessed"))
++ap.add_argument("--utsw-split", default=os.path.join(os.environ.get("UTSW_WORK", "ft_ablation_utsw"), "split.json"))
++ap.add_argument("--lock-json", default=os.environ.get("LOCK_JSON", "pooled_results/lock_ids.json"))
+ ap.add_argument("--cohort-csv", default=None,
+                 help="bypass the project loaders: csv with pid,path,site,lock,idh,codel,grade")
+-ap.add_argument("--out", default="/kaggle/working/risen_features")
++ap.add_argument("--out", default=os.path.join(os.environ.get("BASELINES_OUT", "."), "risen_features"))
+ ap.add_argument("--channels", default="FLAIR,T1ce,T1,T2", help="channel order of x in the npz")
+ ap.add_argument("--bin-width", type=float, default=25.0, help="PyRadiomics default (authors)")

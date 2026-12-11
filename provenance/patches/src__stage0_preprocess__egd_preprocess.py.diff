@@ -1,0 +1,13 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 3
++++ b/src/stage0_preprocess/egd_preprocess.py
+@@ -57,7 +57,7 @@
+ 
+ # ── Configuration ─────────────────────────────────────────────────────────────
+-DATA_DIR               = "/mnt/e/ICSETEP/Tumor_MRI/EGD_XNAT/SUBJECTS"
+-SHARED_BRAIN_MASK_PATH = "/mnt/e/ICSETEP/Tumor_MRI/EGD_XNAT/METADATA/Brain_mask.nii.gz"
+-OUT_DIR                = "./EGD_MMTSeg_Preprocessed"
++DATA_DIR               = os.environ.get("EGD_RAW", "EGD_XNAT/SUBJECTS")
++SHARED_BRAIN_MASK_PATH = os.environ.get("EGD_BRAIN_MASK", "EGD_XNAT/METADATA/Brain_mask.nii.gz")
++OUT_DIR                = os.environ.get("EGD_PRE", "EGD_MMTSeg_Preprocessed")
+ 
+ TARGET_SIZE    = (128, 128, 128)

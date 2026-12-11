@@ -1,0 +1,9 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 28
++++ b/src/core/rsmtmamba_radiomics.py
+@@ -107,5 +107,5 @@
+ 
+ # ═══════════════════════════════════════════════════════════════════════════
+-OUT_DIR = "/kaggle/working/rsmtmamba_radiomics"
++OUT_DIR = os.environ.get("RSM_OUT", "rsmtmamba_radiomics")
+ CACHE_DIR = os.path.join(OUT_DIR, "feat_cache")
+ os.makedirs(CACHE_DIR, exist_ok=True)

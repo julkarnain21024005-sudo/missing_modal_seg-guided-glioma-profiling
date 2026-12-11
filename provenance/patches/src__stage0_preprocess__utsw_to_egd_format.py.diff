@@ -1,0 +1,15 @@
+--- a/uploads/54019913-attachment.txt
++++ b/src/stage0_preprocess/utsw_to_egd_format.py
+@@ -25,8 +25,8 @@
+ import nibabel as nib
+ 
+-RAW_DIR = Path("/mnt/e/ICSETEP/Tumor_MRI/UTSW-Glioma/UTSW-Glioma")
+-SRC_LISTS = Path.home() / "outputs/UTSW_Preprocessed_v3/split_lists.json"
+-LABELS_SRC = "./UTSW_MMTSeg_Preprocessed/labels.csv"   # kept-filtered, reuse
+-DST = "./UTSW_MMTSeg_Preprocessed"
++RAW_DIR = Path(os.environ.get("UTSW_RAW", "UTSW-Glioma"))
++SRC_LISTS = Path(os.environ.get("UTSW_FULL", "UTSW_Preprocessed_v3")) / "split_lists.json"
++LABELS_SRC = os.environ.get("UTSW_LABELS", "utsw_labels.csv")   # release: written by utsw_labels.py
++DST = os.environ.get("UTSW_PRE", "UTSW_MMTSeg_Preprocessed")
+ 
+ TARGET = (128, 128, 128)

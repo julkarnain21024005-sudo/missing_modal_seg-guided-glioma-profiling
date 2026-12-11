@@ -1,0 +1,43 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 21
++++ b/src/stage1_segmentation/mmtseg_external_seg.py
+@@ -95,5 +95,5 @@
+ ap = argparse.ArgumentParser()
+ ap.add_argument("--cohort", default="UTSW", help="name used in tables/figures")
+-ap.add_argument("--data-dir", default="./UTSW_Preprocessed_v3",
++ap.add_argument("--data-dir", default=os.environ.get("UTSW_FULL", "UTSW_Preprocessed_v3"),
+                 help="folder with cases/*.npz holding x (4,H,W,D) and the RAW "
+                      "label map (seg or seg_full). Default: the full-volume UTSW "
+@@ -108,6 +108,5 @@
+ ap.add_argument("--ckpt", default=None,
+                 help="MMTSeg BraTS-2018 checkpoint (the same file used for the "
+-                     "BraTS 2018 evaluation); default /mnt/e/ICSETEP/Tumor_MRI/MMTSEG_no_mfd_1000epochs/"
+-                     "final.pt, then ab_config.BASE_CKPT")
++                     "BraTS 2018 evaluation); default $BACKBONE_CKPT, then ab_config.BASE_CKPT")
+ ap.add_argument("--out", default=None, help="default ./seg_external_<cohort>")
+ ap.add_argument("--ids", default="auto",
+@@ -138,9 +137,9 @@
+ ap.add_argument("--et-labels", type=int, nargs="*", default=None,
+                 help="with --label-scheme custom")
+-ap.add_argument("--reference-json", default="./utsw_visualizations/eval_results_utsw.json",
++ap.add_argument("--reference-json", default="",
+                 help="eval_results_utsw.json of the previous utsw_eval.py run: "
+                      "Dice, surface-AHD and fail rates are compared per combo to "
+                      "prove that only the bAHD formula changed (skipped if missing)")
+-ap.add_argument("--internal-summary", default="./mmtseg_eval_v3/summary_test.csv",
++ap.add_argument("--internal-summary", default=os.path.join(os.environ.get("SEG_EVAL_OUT", "."), "mmtseg_eval_v3", "summary_test.csv"),
+                 help="summary_test.csv of the BraTS 2018 evaluation (for the "
+                      "generalisation-gap table); skipped if missing")
+@@ -706,5 +705,5 @@
+         os.path.join(args.data_dir, "labels.csv"),
+         os.path.join(args.data_dir, "labels_utsw.csv"),
+-        os.path.expanduser("~/projects/UTSW_MMTSeg_Preprocessed/labels.csv")]
++        os.path.join(os.environ.get("UTSW_PRE", "UTSW_MMTSeg_Preprocessed"), "labels.csv")]
+     for p in cands:
+         if not p or not os.path.exists(p):
+@@ -1429,5 +1428,5 @@
+ 
+ 
+-DEFAULT_CKPT = "/mnt/e/ICSETEP/Tumor_MRI/latest.pt"
++DEFAULT_CKPT = os.environ.get("BACKBONE_CKPT", "latest.pt")
+ 
+ 

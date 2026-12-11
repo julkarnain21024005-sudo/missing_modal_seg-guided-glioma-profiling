@@ -1,0 +1,16 @@
+--- a/separately kept copy: utsw_v4/utsw_rescore.py (2026-11-03, the UTSW rows of Table 5)
++++ b/src/stage1_segmentation/utsw_rescore.py
+@@ -14,5 +14,5 @@
+   C  python utsw_rescore.py --compare A.csv B.csv [--ids test_ids.txt]
+   Internal reference under the SAME rules (BraTS 2018 test, mode A):
+-     python utsw_rescore.py --run ~/projects/.../mmtseg_eval_v3 --data-dir <BraTS build> \
++     python utsw_rescore.py --run <mmtseg_eval_v3 folder> --data-dir <BraTS build> \
+          --name BraTS18_test          # uses its split column (test) and metadata.csv grades
+        Paired patient-bootstrap differences between two scored runs or rules,
+@@ -76,5 +76,5 @@
+ ap.add_argument("--full", action="store_true", help="mode B: re-score from <run>/pred")
+ ap.add_argument("--name", default=None, help="run name in the tables (default: folder name)")
+-ap.add_argument("--data-dir", default="./UTSW_Preprocessed_v3")
++ap.add_argument("--data-dir", default=os.environ.get("UTSW_FULL", "UTSW_Preprocessed_v3"))
+ ap.add_argument("--audit-dir", default=None, help="default <data-dir>/label_audit")
+ ap.add_argument("--protocols", default="P0,P1,P2")

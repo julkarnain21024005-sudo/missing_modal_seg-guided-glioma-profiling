@@ -1,0 +1,19 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 42
++++ b/src/stage4_analysis/subset_compare.py
+@@ -29,5 +29,5 @@
+ 
+ ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-ap.add_argument("--refit-dir", default="/kaggle/working/refit/lock/x_impute+dcls_e150__es__es+hc")
++ap.add_argument("--refit-dir", default=os.path.join(os.environ.get("FINAL_OUT", "refit"), "lock", "x_impute+dcls_e150__es__es+hc"))
+ ap.add_argument("--final", default=None, help="per-patient csv of the final model (default <refit-dir>/deep_lock_probs_ens.csv; "
+                 "from paper_data.zip: paper_data/deep_lock_probs_ens.csv)")
+@@ -128,4 +128,9 @@
+     BO = {nm: np.array([auc_cols(y[ix], m[ix]) for ix in draws]) for nm, m in M.items()}
+     base = {nm: dict(zip(MMT, v)) for nm, v in BASE[t].items()}
++    # release: a baseline passed with --baseline NAME=<its held-out probabilities> replaces the
++    # published table value of that NAME (a from-scratch run compares with its own baselines)
++    for _nm in [s.split("=", 1)[0] for s in A.baseline]:
++        if _nm in M:
++            base[_nm] = dict(zip(ORDER, AU[_nm]))
+     for k, c in enumerate(ORDER):
+         bb = max(base, key=lambda n: base[n][c])

@@ -1,0 +1,23 @@
+--- a/uploads/9768b958-attachment.txt (%%writefile egd_region_stats.py)
++++ b/src/stage2_inputs/egd_region_stats.py
+@@ -3,9 +3,8 @@
+ whole tumor (WT), enhancing tumor (ET) and the non-enhancing region (WT minus ET) of the backbone's
+ own predicted segmentation, 31 columns, recomputed at every one of the 15 sequence subsets.
+-Statistics of a sequence that is absent from the subset are NaN (leak-free, as Variant B).
+-
+-Why: the stacker reads the same 31 statistics for every cohort. EGD no longer uses a reduced,
+-whole-tumor-only set because of the references it distributes; the statistics depend only on the
+-predicted masks, never on reference masks.
++Statistics of a sequence that is absent from the subset are NaN.
++
++Why: the stacker reads the same 31 statistics for every cohort. They depend only on the predicted
++masks, never on reference masks.
+ 
+ region_stats() and patient_rows() below are copied verbatim from handcrafted_15_ucsf.py (which copied
+@@ -24,5 +23,5 @@
+   * --compare egd_stats_15.csv (optional): an earlier 31-column EGD file; reports the largest difference
+ 
+-    python egd_region_stats.py --ckpt <latest.pt> --out /kaggle/working/egd_stats_15.csv \\
++    python egd_region_stats.py --ckpt <latest.pt> --out egd_stats_15.csv \\
+         --utsw-dir <UTSW_MMTSeg_Preprocessed> --utsw-stats <utsw_stats_15.csv> \\
+         [--old <handcrafted_pred_15.csv>] [--compare <earlier egd_stats_15.csv>]

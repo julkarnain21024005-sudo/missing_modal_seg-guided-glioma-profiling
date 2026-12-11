@@ -1,0 +1,20 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 15
++++ b/src/stage1_segmentation/eval_brats2018.py
+@@ -72,7 +72,7 @@
+ 
+ ap = argparse.ArgumentParser()
+-ap.add_argument("--data-dir", default="/mnt/e/ICSETEP/Tumor_MRI/MMTSEG_preprocessed_Brats18/mmtseg_preprocessed_v2")
+-ap.add_argument("--ckpt", default="/mnt/e/ICSETEP/Tumor_MRI/latest.pt")
+-ap.add_argument("--out", default="./mmtseg_eval_v3")
++ap.add_argument("--data-dir", default=os.environ.get("BRATS_PRE", "mmtseg_preprocessed_v2"))
++ap.add_argument("--ckpt", default=os.environ.get("BACKBONE_CKPT", "latest.pt"))
++ap.add_argument("--out", default=os.path.join(os.environ.get("SEG_EVAL_OUT", "."), "mmtseg_eval_v3"))
+ ap.add_argument("--splits", default="val,test")
+ ap.add_argument("--patch", type=int, default=128)
+@@ -730,5 +730,5 @@
+     else:
+         model = MMTSeg().to(device)
+-        ck = torch.load(args.ckpt, map_location=device)
++        ck = torch.load(args.ckpt, map_location=device, weights_only=False)  # release: weights_only=False for torch>=2.6 (own checkpoint)
+         model.load_state_dict(ck["model"], strict=True)
+         model.eval()

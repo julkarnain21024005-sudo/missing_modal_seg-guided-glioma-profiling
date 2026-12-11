@@ -1,0 +1,9 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 58
++++ b/src/stage3_heads/run_head_ablation.py
+@@ -60,5 +60,5 @@
+ 
+ ap = argparse.ArgumentParser()
+-ap.add_argument("--out", default="/kaggle/working/head_ablation")
++ap.add_argument("--out", default=os.environ.get("HEADS_OUT", "head_ablation"))
+ ap.add_argument("--resume-from", default=None,
+                 help="folder(s), comma-separated, with runs/ (and lock/) of earlier runs; searched "

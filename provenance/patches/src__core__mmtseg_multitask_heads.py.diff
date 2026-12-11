@@ -1,0 +1,13 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 24
++++ b/src/core/mmtseg_multitask_heads.py
+@@ -88,7 +88,7 @@
+ MODE = "multitask"          # "segeval" | "cache" | "multitask" | "fewshot_seg"
+ 
+-DATA_DIR =  "/kaggle/input/datasets/siamjsiam/outputofpreprun/EGD_MMTSeg_Preprocessed"
+-CKPT     = "/kaggle/input/datasets/mdjulkarnainsiamaaub/unshared/latest.pt"
+-SAVE_DIR = "/kaggle/working/mmtseg_multitask_results"
++DATA_DIR = os.environ.get("EGD_PRE", "EGD_MMTSeg_Preprocessed")
++CKPT     = os.environ.get("BACKBONE_CKPT", "latest.pt")   # the 1,000-epoch backbone WITH L_MFD (reported)
++SAVE_DIR = os.environ.get("MMT_HEADS_OUT", "mmtseg_multitask_results")
+ CACHE_DIR = os.path.join(SAVE_DIR, "tap_cache")
+ 

@@ -1,0 +1,20 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 50
++++ b/src/stage2_inputs/ucsf_build_cache.py
+@@ -34,12 +34,11 @@
+ 
+ ap = argparse.ArgumentParser()
+-ap.add_argument("--ucsf-dir", default=Path.home() / "projects/UCSF_MMTSeg_Preprocessed",
++ap.add_argument("--ucsf-dir", default=os.environ.get("UCSF_PRE", "UCSF_MMTSeg_Preprocessed"),
+                 help="output folder of ucsf_pdgm_preprocess.py (cases/ + "
+                      "labels.csv)")
+-ap.add_argument("--out", default="./ft_ablation_ucsf")
+-ap.add_argument("--utsw-dir", default=os.path.expanduser(
+-    "~/projects/UTSW_MMTSeg_Preprocessed"))
+-ap.add_argument("--utsw-cache", default="./ft_ablation_utsw/caches/f000_r0")
+-ap.add_argument("--utsw-split", default="./ft_ablation_utsw/split.json")
++ap.add_argument("--out", default=os.environ.get("UCSF_WORK", "ft_ablation_ucsf"))
++ap.add_argument("--utsw-dir", default="")
++ap.add_argument("--utsw-cache", default="")
++ap.add_argument("--utsw-split", default="")
+ ap.add_argument("--n-verify", type=int, default=3)
+ ap.add_argument("--tol", type=float, default=2e-3,

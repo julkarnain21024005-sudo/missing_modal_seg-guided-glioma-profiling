@@ -1,0 +1,72 @@
+--- a/mmtseg_seg_figures.py (2026-12-11, the version behind Fig. 4)
++++ b/src/stage5_figures/seg_figures.py
+@@ -8,22 +8,16 @@
+ cohort per row.
+ 
+-    python mmtseg_seg_figures.py --check-paths         # show resolved folders, then stop
+-    python mmtseg_seg_figures.py                       # inference + figures
+-    python mmtseg_seg_figures.py --plot-only           # re-plot from the cache, no GPU
+-    python mmtseg_seg_figures.py --plot-only --pick BraTS18=<pid> EGD=<pid> UTSW=<pid> UPenn=<pid>
+-    python mmtseg_seg_figures.py --selftest            # CPU, tiny random network, synthetic data
+-
+-WSL paths
+-  Defaults are the WSL locations of the data (see --help). Every path option
+-  accepts ~ and $HOME, and Windows paths (E:\\ICSETEP\\... or E:/ICSETEP/...) are
+-  converted to /mnt/e/ICSETEP/.... All folders are checked before anything runs;
+-  a missing one stops the run and folders with the same name under ~ are suggested.
+-  From a Jupyter cell use one line (no trailing backslashes) and the kernel's own
+-  Python, so torch and mamba_ssm are the ones the notebook has:
+-      import sys
+-      !{sys.executable} mmtseg_seg_figures.py --check-paths
+-      !{sys.executable} mmtseg_seg_figures.py
+-  Python expressions such as Path.home() / "..." are not evaluated by the shell;
+-  write ~/outputs/... instead.
++    python seg_figures.py --check-paths         # show resolved folders, then stop
++    python seg_figures.py                       # inference + figures
++    python seg_figures.py --plot-only           # re-plot from the cache, no GPU
++    python seg_figures.py --plot-only --pick BraTS18=<pid> EGD=<pid> UTSW=<pid> UPenn=<pid>
++    python seg_figures.py --selftest            # CPU, tiny random network, synthetic data
++
++Paths
++  Defaults come from configs/paths.env (BACKBONE_CKPT, BRATS_PRE, EGD_PRE,
++  UTSW_FULL, UPENN_PRE, FIG_OUT). Every path option accepts ~ and $HOME; on WSL,
++  Windows paths (D:\\data\\... or D:/data/...) are converted to /mnt/d/data/....
++  All folders are checked before anything runs; a missing one stops the run and
++  folders with the same name under ~ are suggested.
+ 
+ Cohorts (rows, top to bottom)
+@@ -102,11 +96,11 @@
+ 
+ HOME = Path.home()
+-# WSL locations: Windows drive E: is mounted at /mnt/e, the rest is in the Linux home
++# defaults: the paths of configs/paths.env (source it first)
+ DEFAULT_PATHS = {
+-    "ckpt": "/mnt/e/ICSETEP/Tumor_MRI/latest.pt",
+-    "brats": "/mnt/e/ICSETEP/Tumor_MRI/MMTSEG_preprocessed_Brats18/mmtseg_preprocessed_v2",
+-    "egd": str(HOME / "outputs" / "MLT_MMTSEG_MCL" / "EGD_MMTSeg_Preprocessed"),
+-    "utsw": str(HOME / "outputs" / "UTSW_Preprocessed_v3"),   # full labels 1-4
+-    "upenn": str(HOME / "outputs" / "UPENN_Preprocessed_v2"),
++    "ckpt": os.environ.get("BACKBONE_CKPT", "latest.pt"),
++    "brats": os.environ.get("BRATS_PRE", "brats2018_mmtseg_preprocessed_v2"),
++    "egd": os.environ.get("EGD_PRE", "EGD_MMTSeg_Preprocessed"),
++    "utsw": os.environ.get("UTSW_FULL", "UTSW_Preprocessed_v3"),   # full volumes, labels 1-4
++    "upenn": os.environ.get("UPENN_PRE", "UPENN_Preprocessed_v2"),
+ }
+ 
+@@ -132,5 +126,5 @@
+ ap.add_argument("--min-gt-vox", type=int, default=1,
+                 help="skip patients whose GT whole tumor has fewer voxels")
+-ap.add_argument("--out", default="./seg_figures")
++ap.add_argument("--out", default=os.path.join(os.environ.get("FIG_OUT", "."), "segmentation"))
+ ap.add_argument("--patch", type=int, default=128)
+ ap.add_argument("--overlap", type=float, default=0.5)
+@@ -696,7 +690,7 @@
+ def same_name_folders(path, limit=5):
+     """Folders called like `path` under ~ (3 levels), the working folder (2) and
+-    /mnt/e/ICSETEP (3): suggestions only, never used automatically."""
++    $WORK_ROOT (3): suggestions only, never used automatically."""
+     name = os.path.basename(path.rstrip("/"))
+-    roots = [(str(HOME), 3), (os.getcwd(), 2), ("/mnt/e/ICSETEP", 3)]
++    roots = [(str(HOME), 3), (os.getcwd(), 2), (os.environ.get("WORK_ROOT", ""), 3)]
+     found = []
+     for root, depth in roots:

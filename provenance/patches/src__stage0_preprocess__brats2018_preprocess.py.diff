@@ -1,0 +1,14 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 1 (section 'BraTS 2018 Preprocessing v2 — MMTSeg Exact Replication')
++++ b/src/stage0_preprocess/brats2018_preprocess.py
+@@ -51,9 +51,6 @@
+ 
+ # ── Configuration ─────────────────────────────────────────────────────────────
+-ROOT_DIR = (
+-    '/kaggle/input/datasets/andrewmvd/brain-tumor-segmentation-in-mri-brats-2015'
+-    '/MICCAI_BraTS_2018_Data_Training'
+-)
+-OUT_DIR  = '/kaggle/working/mmtseg_preprocessed_v2'   # ← new directory
++ROOT_DIR = os.environ.get('BRATS2018_RAW', 'MICCAI_BraTS_2018_Data_Training')   # HGG/, LGG/, survival_data.csv
++OUT_DIR  = os.environ.get('BRATS_PRE', 'mmtseg_preprocessed_v2')
+ SEED     = 42
+ VAL_FRAC = 0.10

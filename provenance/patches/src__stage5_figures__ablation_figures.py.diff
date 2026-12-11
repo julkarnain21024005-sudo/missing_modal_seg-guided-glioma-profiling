@@ -1,0 +1,22 @@
+--- a/ablation_figures.py (manuscript figure script, 2026-11-28)
++++ b/src/stage5_figures/ablation_figures.py
+@@ -1,8 +1,8 @@
+ """
+-ablation_figures.py — Supplementary figure of the component ablation: change in AUC at every sequence
++ablation_figures.py — figure of the component ablation (Fig. 12): change in AUC at every sequence
+ subset when one part of the head or its training is removed, for the deep head alone and for the stacked
+ model, on the held-out set.
+ 
+-  python ablation_figures.py [--abl <ablation_lock folder>] [--out ../figs/abl_delta.pdf]
++  python ablation_figures.py [--abl <ablation_lock folder>] [--out abl_delta.pdf]
+ 
+ Reads ablation_long.csv (table, row, task, combo, auc, delta, delta_lo, delta_hi, p) written by
+@@ -22,6 +22,6 @@
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ ap = argparse.ArgumentParser()
+-ap.add_argument("--abl", default=os.path.join(HERE, "..", "..", "data", "ablation_lock"))
+-ap.add_argument("--out", default=os.path.join(HERE, "..", "figs", "abl_delta.pdf"))
++ap.add_argument("--abl", default=os.path.join(os.environ.get("FINAL_OUT", "."), "ablation_lock"))
++ap.add_argument("--out", default=os.path.join(os.environ.get("FIG_OUT", "."), "abl_delta.pdf"))
+ ap.add_argument("--vmax", type=float, default=0.10, help="colour scale clipped at +-vmax")
+ args = ap.parse_args()

@@ -1,0 +1,17 @@
+# local paths and every output of the pipeline
+configs/paths.env
+work/
+data/
+paper_data_rerun/
+*.npz
+*.npy
+*.pt
+*.pth
+*.ckpt
+*.nii
+*.nii.gz
+logs/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.partial.csv

@@ -1,0 +1,13 @@
+--- a//home/claude/paper_pkg/jbhi_manuscript/analysis/lock_stats.py
++++ b/src/stage4_analysis/lock_stats.py
+@@ -36,7 +36,7 @@
+ 
+ ap = argparse.ArgumentParser()
+-ap.add_argument("--probs", default=_src("deep_lock_probs_ens.csv", "/mnt/user-data/uploads/209a26b5-deep_lock_probs_ens.csv"))
+-ap.add_argument("--ens", default=_src("pooled_locked_deep_ens.csv", "/mnt/user-data/uploads/08794f50-pooled_locked_deep_ens.csv"))
+-ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"))
++ap.add_argument("--probs", default=_src("deep_lock_probs_ens.csv", os.path.join(os.environ.get("FINAL_OUT", "."), "paper_data", "deep_lock_probs_ens.csv")))
++ap.add_argument("--ens", default=_src("pooled_locked_deep_ens.csv", os.path.join(os.environ.get("FINAL_OUT", "."), "paper_data", "pooled_locked_deep_ens.csv")))
++ap.add_argument("--out", default=os.path.join(os.environ.get("FINAL_OUT", "."), "lock_stats"))
+ ap.add_argument("--n-boot", type=int, default=2000)
+ ap.add_argument("--seed", type=int, default=42)

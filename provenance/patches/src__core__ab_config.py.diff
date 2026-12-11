@@ -1,0 +1,15 @@
+--- a/18b5472d-refit-wt-kaggle.ipynb cell 8
++++ b/src/core/ab_config.py
+@@ -15,8 +15,8 @@
+ 
+ # ── Paths ────────────────────────────────────────────────────────────────────
+-DATA_DIR  = "/kaggle/input/datasets/siamjsiam/outputofpreprun/EGD_MMTSeg_Preprocessed"
+-BASE_CKPT = "/kaggle/input/datasets/mdjulkarnainsiamaaub/unshared/latest.pt"
+-
+-WORK_DIR   = "/kaggle/working/ft_ablation"
++DATA_DIR  = os.environ.get("EGD_PRE", "EGD_MMTSeg_Preprocessed")
++BASE_CKPT = os.environ.get("BACKBONE_CKPT", "latest.pt")   # the 1,000-epoch backbone WITH L_MFD (reported)
++
++WORK_DIR   = os.environ.get("EGD_WORK", "ft_ablation")
+ SPLIT_PATH = os.path.join(WORK_DIR, "split.json")
+ CKPT_DIR   = os.path.join(WORK_DIR, "checkpoints")

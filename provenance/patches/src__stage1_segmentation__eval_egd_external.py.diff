@@ -1,0 +1,20 @@
+--- a/separately kept copy: egd_eval/mmtseg_multitask_heads.py (2026-11-04, the EGD scoring of Table 5)
++++ b/src/stage1_segmentation/eval_egd_external.py
+@@ -93,7 +93,7 @@
+ MODE = "external"            # "external" | "external_rescore" | "segeval" | "cache" | "multitask" | "fewshot_seg"
+ 
+-DATA_DIR = "./EGD_MMTSeg_Preprocessed"
+-CKPT     = "/mnt/e/ICSETEP/Tumor_MRI/latest.pt"
+-SAVE_DIR = "./External_EGD_mmtseg_multitask_results"
++DATA_DIR = os.environ.get("EGD_PRE", "EGD_MMTSeg_Preprocessed")
++CKPT     = os.environ.get("BACKBONE_CKPT", "latest.pt")
++SAVE_DIR = os.path.join(os.environ.get("SEG_EVAL_OUT", "."), "External_EGD_mmtseg_multitask_results")
+ CACHE_DIR = os.path.join(SAVE_DIR, "tap_cache")
+ 
+@@ -507,5 +507,5 @@
+ def load_backbone(path=CKPT):
+     model = MMTSeg().to(device)
+-    ck = torch.load(path, map_location=device)
++    ck = torch.load(path, map_location=device, weights_only=False)  # release: weights_only=False for torch>=2.6 (own checkpoint)
+     state = ck["model"] if "model" in ck else ck
+     missing, unexpected = model.load_state_dict(state, strict=False)

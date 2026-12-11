@@ -1,0 +1,14 @@
+--- a/9f1b4fb6-glioma-seg-molc-pred.ipynb cell 41
++++ b/src/stage2_inputs/check_stats_blinding.py
+@@ -59,6 +59,5 @@
+ 
+ 
+-DEFAULT = ["/kaggle/input/datasets/siamjsiam/handcrafteds/handcrafted_pred_15.csv",
+-           "/kaggle/input/datasets/siamjsiam/handcrafteds/utsw_stats_15.csv"]
++DEFAULT = [os.environ.get("EGD_STATS", "egd_stats_15.csv"), os.environ.get("UTSW_STATS", "utsw_stats_15.csv")]
+ 
+ if __name__ == "__main__":
+@@ -68,3 +67,3 @@
+         sys.exit(2)
+     ok = [check(f) for f in files]
+-    sys.exit(0 if all(ok) else 1)+    sys.exit(0 if all(ok) else 1)
